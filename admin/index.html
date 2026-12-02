@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>لوحة التحكم | البورتفوليو</title>
+<style>
+:root{--bg:#0f1226;--card:#181c3a;--line:#2a2f5c;--tx:#eef0ff;--mu:#9aa0c8;--pri:#6d5dfc;--ok:#22c55e;--bad:#ef4444}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--tx)}
+.w{max-width:860px;margin:0 auto;padding:20px 16px 80px}h1{font-size:24px;margin:8px 0 4px}h2{font-size:19px;margin:0 0 12px}p{margin:6px 0;color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+label{display:block;margin:14px 0 6px;font-weight:600}.hint{font-weight:400;color:var(--mu);font-size:14px}
+input[type=text],input[type=url],input[type=password],textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0f1330;color:var(--tx);font:inherit}
+textarea{min-height:90px;resize:vertical}
+button,.btn{display:inline-block;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:700;background:var(--pri);color:#fff;cursor:pointer;margin:6px 0 0 8px;text-decoration:none}
+button.sec{background:#2a2f5c}button.bad{background:#7f1d1d}button:disabled{opacity:.5;cursor:wait}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tabs button{margin:0;background:#232850}.tabs button.on{background:var(--pri)}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding:12px 0}.row:first-of-type{border-top:0}
+.row img{width:96px;height:60px;object-fit:cover;border-radius:8px;background:#0f1330}.grow{flex:1;min-width:160px}
+.msg{padding:12px 14px;border-radius:10px;margin:12px 0}.msg.ok{background:#052e16;border:1px solid #166534}.msg.err{background:#2a0a0a;border:1px solid #7f1d1d}.msg.info{background:#10183a;border:1px solid var(--line)}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.thumbs figure{margin:0;width:150px}.thumbs img{width:150px;height:94px;object-fit:cover;border-radius:8px;display:block}.thumbs input{margin-top:4px;padding:6px;font-size:13px}
+details{margin:10px 0}summary{cursor:pointer;color:#b7b0ff;font-weight:600}ol{color:var(--mu);padding-inline-start:22px}code{background:#0f1330;padding:2px 6px;border-radius:6px;direction:ltr;display:inline-block}
+.hide{display:none}.small{font-size:13px;color:var(--mu)}
+</style></head><body><div class="w">
+<h1>لوحة التحكم</h1><p>من هنا تضيف وتعدل المشاريع والأقسام والصور من غير ما تلمس الكود.</p>
+<div id="msg"></div>
+
+<div id="login" class="card hide">
+ <h2>أول مرة: ادخل التوكن</h2>
+ <p>التوكن هو مفتاح بيسمح للصفحة دي تحفظ التعديلات على موقعك في GitHub. بيتحفظ في المتصفح بتاعك بس، ومش بيتبعت لأي مكان غير GitHub.</p>
+ <label for="tok">التوكن</label><input id="tok" type="password" autocomplete="off" placeholder="github_pat_...">
+ <button id="saveTok">دخول</button>
+ <details><summary>إزاي أعمل التوكن؟</summary><ol>
+  <li>افتح GitHub وادخل على حسابك، وبعدين Settings ثم Developer settings.</li>
+  <li>اختار Personal access tokens ثم Fine-grained tokens ثم Generate new token.</li>
+  <li>في Repository access اختار Only select repositories، واختار <code>Ammar-yasser-tolba.github.io</code> بس.</li>
+  <li>في Permissions ثم Repository permissions خلي Contents على Read and write.</li>
+  <li>اختار مدة قصيرة (30 يوم مثلا)، واضغط Generate، وانسخ التوكن والصقه هنا.</li></ol></details>
+</div>
+
+<div id="app" class="hide">
+ <div class="tabs"><button data-t="projects" class="on">المشاريع</button><button data-t="sections">الأقسام</button><button data-t="builtin">المشاريع الأساسية</button><button id="logout" class="sec" style="margin-inline-start:auto">خروج</button></div>
+
+ <div id="tab-projects"><div class="card"><h2>المشاريع اللي أضفتها</h2><div id="plist"></div><button id="newP">+ مشروع جديد</button></div></div>
+ <div id="tab-sections" class="hide"><div class="card"><h2>الأقسام اللي أضفتها</h2><div id="slist"></div><button id="newS">+ قسم جديد</button></div></div>
+ <div id="tab-builtin" class="hide"><div class="card"><h2>المشاريع الأساسية</h2><p>تقدر تغير العنوان والوصف اللي على الكارت، وتزود صور جوه صفحة المشروع، أو تخفي الكارت.</p><div id="blist"></div></div></div>
+
+ <div id="formP" class="card hide">
+  <h2 id="fpTitle">مشروع جديد</h2>
+  <label>اسم المشروع</label><input id="pTitle" type="text">
+  <label>وصف قصير <span class="hint">(سطر واحد يظهر على الكارت)</span></label><input id="pTag" type="text">
+  <label>وصف كامل <span class="hint">(اختياري)</span></label><textarea id="pDesc"></textarea>
+  <label>التقنيات <span class="hint">(افصل بينهم بفاصلة، مثال: Flutter, Dart, Firebase)</span></label><input id="pStack" type="text">
+  <label>الرابط <span class="hint">(اختياري، مثال رابط GitHub أو التطبيق)</span></label><input id="pUrl" type="url" placeholder="https://" dir="ltr">
+  <label>اسم الزرار <span class="hint">(مثال: الكود على GitHub)</span></label><input id="pUrlLabel" type="text">
+  <label>صورة الكارت (الغلاف) <span class="hint">(بتتقص تلقائيا بنسبة 16:10)</span></label><input id="pCover" type="file" accept="image/*"><div class="thumbs" id="pCoverPrev"></div>
+  <label>صور جوه المشروع <span class="hint">(تقدر تختار كذا صورة، واكتب عنوان تحت كل صورة)</span></label><input id="pGal" type="file" accept="image/*" multiple><div class="thumbs" id="pGalPrev"></div>
+  <details><summary>نسخة عربي (اختياري)</summary>
+   <label>الاسم بالعربي</label><input id="pTitleAr" type="text"><label>الوصف القصير بالعربي</label><input id="pTagAr" type="text"><label>الوصف الكامل بالعربي</label><textarea id="pDescAr"></textarea></details>
+  <button id="saveP">حفظ</button><button class="sec" id="cancelP">إلغاء</button>
+ </div>
+
+ <div id="formS" class="card hide">
+  <h2 id="fsTitle">قسم جديد</h2>
+  <label>عنوان القسم</label><input id="sTitle" type="text">
+  <label>النص</label><textarea id="sText"></textarea>
+  <label>صورة <span class="hint">(اختياري)</span></label><input id="sImg" type="file" accept="image/*"><div class="thumbs" id="sImgPrev"></div>
+  <details><summary>نسخة عربي (اختياري)</summary><label>العنوان بالعربي</label><input id="sTitleAr" type="text"><label>النص بالعربي</label><textarea id="sTextAr"></textarea></details>
+  <button id="saveS">حفظ</button><button class="sec" id="cancelS">إلغاء</button>
+ </div>
+
+ <div id="formB" class="card hide">
+  <h2 id="fbTitle"></h2>
+  <label>العنوان على الكارت <span class="hint">(سيبه فاضي لو مش عايز تغيره)</span></label><input id="bTitle" type="text">
+  <label>الوصف القصير على الكارت <span class="hint">(سيبه فاضي لو مش عايز تغيره)</span></label><input id="bTag" type="text">
+  <label>صور إضافية جوه صفحة المشروع</label><input id="bGal" type="file" accept="image/*" multiple><div class="thumbs" id="bGalPrev"></div>
+  <label class="small"><input type="checkbox" id="bHide"> اخفي الكارت من الموقع</label>
+  <button id="saveB">حفظ</button><button class="sec" id="cancelB">إلغاء</button>
+ </div>
+ <p class="small">بعد الحفظ، الموقع بيتحدث خلال دقيقة تقريبا. لو ماظهرش، اعمل تحديث للصفحة بعد دقيقتين.</p>
+</div></div>
+
+<script>
+(function(){
+var OWNER='Ammar-yasser-tolba',REPO='Ammar-yasser-tolba.github.io',BRANCH='main',API='https://api.github.com';
+var SITE='https://'+REPO+'/';
+var BUILTIN=[['blood-link','Blood Link'],['healthcare','Healthcare App'],['fashion','Fashion Shopping App'],['drift','Drift Stack'],['domino','Domino Games']];
+var $=function(i){return document.getElementById(i)};
+var DATA={projects:[],sections:[],overrides:{}},SHA=null,TOK=null,cur=null;
+var pending={}; /* file inputs state: key -> [{blob,url,caption,existing}] */
+
+function say(t,k){var m=$('msg');m.innerHTML='';if(!t)return;var d=document.createElement('div');d.className='msg '+(k||'info');d.textContent=t;m.appendChild(d);window.scrollTo(0,0)}
+function gh(path,opt){opt=opt||{};opt.headers=Object.assign({'Accept':'application/vnd.github+json','Authorization':'Bearer '+TOK,'X-GitHub-Api-Version':'2022-11-28'},opt.headers||{});return fetch(API+path,opt)}
+function errText(r){if(r.status===401)return 'التوكن مش مقبول أو انتهت مدته. اعمل توكن جديد.';if(r.status===403||r.status===404)return 'التوكن مالوش صلاحية على الموقع. اتأكد إنك اخترت الريبو الصح وإن Contents على Read and write.';if(r.status===409||r.status===422)return 'حصل تعارض في الحفظ. اعمل تحديث للصفحة وجرب تاني.';return 'حصلت مشكلة ('+r.status+').'}
+function b64(s){return btoa(unescape(encodeURIComponent(s)))}
+function unb64(s){return decodeURIComponent(escape(atob(s.replace(/\n/g,''))))}
+function slug(s){var x=(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return (x||'item')+'-'+Math.random().toString(36).slice(2,6)}
+
+function load(){say('بحمل البيانات...');return gh('/repos/'+OWNER+'/'+REPO+'/contents/data/site.json?ref='+BRANCH+'&t='+Date.now()).then(function(r){
+  if(r.status===404){DATA={projects:[],sections:[],overrides:{}};SHA=null;return}
+  if(!r.ok)throw r;return r.json().then(function(j){SHA=j.sha;try{DATA=JSON.parse(unb64(j.content))}catch(e){DATA={projects:[],sections:[],overrides:{}}}DATA.projects=DATA.projects||[];DATA.sections=DATA.sections||[];DATA.overrides=DATA.overrides||{}})
+ }).then(function(){say('');render()}).catch(function(r){say(r&&r.status?errText(r):'مفيش اتصال.','err');if(r&&(r.status===401||r.status===403))showLogin()})}
+
+function showLogin(){$('login').classList.remove('hide');$('app').classList.add('hide')}
+function showApp(){$('login').classList.add('hide');$('app').classList.remove('hide')}
+$('saveTok').onclick=function(){var t=$('tok').value.trim();if(!t){say('الصق التوكن الأول.','err');return}TOK=t;say('بتأكد من التوكن...');
+ gh('/repos/'+OWNER+'/'+REPO).then(function(r){if(!r.ok)throw r;return r.json()}).then(function(j){
+  if(j.permissions&&j.permissions.push===false){say('التوكن ده للقراءة بس. لازم Contents على Read and write.','err');return}
+  try{localStorage.setItem('gh_token',t)}catch(e){}$('tok').value='';showApp();load()}).catch(function(r){say(r&&r.status?errText(r):'مفيش اتصال.','err')})};
+$('logout').onclick=function(){try{localStorage.removeItem('gh_token')}catch(e){}TOK=null;showLogin();say('اتمسح التوكن من المتصفح.','ok')};
+
+document.querySelectorAll('.tabs [data-t]').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tabs [data-t]').forEach(function(x){x.classList.toggle('on',x===b)});['projects','sections','builtin'].forEach(function(t){$('tab-'+t).classList.toggle('hide',t!==b.dataset.t)});hideForms()}});
+function hideForms(){['formP','formS','formB'].forEach(function(f){$(f).classList.add('hide')})}
+
+function mkRow(img,title,sub,btns){var r=document.createElement('div');r.className='row';if(img){var i=document.createElement('img');i.src=SITE+img;i.alt='';r.appendChild(i)}var g=document.createElement('div');g.className='grow';var b=document.createElement('b');b.textContent=title;g.appendChild(b);if(sub){var p=document.createElement('p');p.textContent=sub;g.appendChild(p)}r.appendChild(g);btns.forEach(function(x){r.appendChild(x)});return r}
+function btn(t,f,c){var b=document.createElement('button');b.textContent=t;b.onclick=f;if(c)b.className=c;return b}
+function render(){
+ var pl=$('plist');pl.innerHTML='';if(!DATA.projects.length)pl.appendChild(Object.assign(document.createElement('p'),{textContent:'لسه مفيش مشاريع مضافة.'}));
+ DATA.projects.forEach(function(p,i){pl.appendChild(mkRow(p.cover,p.title,p.tagline,[btn('تعديل',function(){editP(i)},'sec'),btn('حذف',function(){if(confirm('تحذف المشروع ده؟')){DATA.projects.splice(i,1);saveData('اتحذف.')}},'bad')]))});
+ var sl=$('slist');sl.innerHTML='';if(!DATA.sections.length)sl.appendChild(Object.assign(document.createElement('p'),{textContent:'لسه مفيش أقسام مضافة.'}));
+ DATA.sections.forEach(function(s,i){sl.appendChild(mkRow(s.image,s.title,(s.text||'').slice(0,80),[btn('تعديل',function(){editS(i)},'sec'),btn('حذف',function(){if(confirm('تحذف القسم ده؟')){DATA.sections.splice(i,1);saveData('اتحذف.')}},'bad')]))});
+ var bl=$('blist');bl.innerHTML='';BUILTIN.forEach(function(b){var o=DATA.overrides[b[0]]||{};bl.appendChild(mkRow(null,b[1],(o.hidden?'مخفي. ':'')+((o.extraShots||[]).length?(o.extraShots.length+' صور إضافية'):''),[btn('تعديل',function(){editB(b)},'sec')]))})}
+
+/* image helpers */
+function resize(file,w,h){return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var sw=im.naturalWidth,sh=im.naturalHeight,c=document.createElement('canvas');
+  if(h){c.width=w;c.height=h;var r=Math.max(w/sw,h/sh),dw=sw*r,dh=sh*r;c.getContext('2d').drawImage(im,(w-dw)/2,(h-dh)/2,dw,dh)}
+  else{var k=Math.min(1,w/sw);c.width=Math.round(sw*k);c.height=Math.round(sh*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height)}
+  c.toBlob(function(b){URL.revokeObjectURL(u);if(b&&b.type==='image/webp')res({blob:b,ext:'webp',w:c.width,h:c.height});else c.toBlob(function(b2){res({blob:b2,ext:'jpg',w:c.width,h:c.height})},'image/jpeg',.85)},'image/webp',.82)};im.onerror=function(){rej(new Error('bad image'))};im.src=u})}
+function blobB64(b){return new Promise(function(res){var f=new FileReader();f.onload=function(){res(String(f.result).split(',')[1])};f.readAsDataURL(b)})}
+function putFile(path,b64c,msg,sha){var body={message:msg,content:b64c,branch:BRANCH};if(sha)body.sha=sha;return gh('/repos/'+OWNER+'/'+REPO+'/contents/'+path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw r;return r.json()})}
+function uploadImg(proc){var name='img/u/'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+'.'+proc.ext;return blobB64(proc.blob).then(function(c){return putFile(name,c,'admin: add image')}).then(function(){return {path:name,w:proc.w,h:proc.h}})}
+
+/* staged images: key -> list of items {existing:'img/u/..'|null, proc, url, caption, caption_ar} */
+function thumbs(key,box,withCap){var c=$(box);c.innerHTML='';(pending[key]||[]).forEach(function(it,i){var f=document.createElement('figure'),im=document.createElement('img');im.src=it.url;f.appendChild(im);
+  if(withCap){var t=document.createElement('input');t.type='text';t.placeholder='عنوان الصورة';t.value=it.caption||'';t.oninput=function(){it.caption=t.value};f.appendChild(t)}
+  var x=document.createElement('button');x.textContent='شيل';x.className='bad';x.style.cssText='padding:4px 10px;margin:4px 0 0;font-size:13px';x.onclick=function(){pending[key].splice(i,1);thumbs(key,box,withCap)};f.appendChild(x);c.appendChild(f)})}
+function pick(inputId,key,box,opts){$(inputId).onchange=function(){var fs=Array.prototype.slice.call(this.files);var self=this;
+  if(!opts.multi)pending[key]=[];
+  Promise.all(fs.map(function(f){return resize(f,1280,opts.h).then(function(p){return {existing:null,proc:p,url:URL.createObjectURL(p.blob),caption:''}})})).then(function(items){pending[key]=(pending[key]||[]).concat(items);thumbs(key,box,opts.cap);self.value=''}).catch(function(){say('الصورة دي مش شغالة، جرب صورة تانية.','err')})}}
+pick('pCover','pc','pCoverPrev',{h:800,cap:false});pick('pGal','pg','pGalPrev',{multi:true,cap:true});pick('sImg','si','sImgPrev',{});pick('bGal','bg','bGalPrev',{multi:true,cap:true});
+
+function resolve(list){ /* upload new items, return [{img,caption,h}] */
+ var out=[];return (list||[]).reduce(function(p,it){return p.then(function(){if(it.existing){out.push({img:it.existing,caption:it.caption||'',caption_ar:it.caption_ar,h:it.h});return}
+  return uploadImg(it.proc).then(function(u){out.push({img:u.path,caption:it.caption||'',h:u.h})})})},Promise.resolve()).then(function(){return out})}
+
+function saveData(okMsg){say('بحفظ...');return getSha().then(function(){return putFile('data/site.json',b64(JSON.stringify(DATA,null,1)),'admin: update site content',SHA)}).then(function(j){SHA=j.content.sha;say(okMsg||'اتحفظ. الموقع هيتحدث خلال دقيقة تقريبا.','ok');hideForms();render()}).catch(function(r){say(r&&r.status?errText(r):'مفيش اتصال، جرب تاني.','err')})}
+function getSha(){return gh('/repos/'+OWNER+'/'+REPO+'/contents/data/site.json?ref='+BRANCH+'&t='+Date.now()).then(function(r){if(r.status===404){SHA=null;return}if(!r.ok)throw r;return r.json().then(function(j){SHA=j.sha;
+  /* if someone else changed it, keep ours but warn nothing: last write wins on our own list */})})}
+
+/* project form */
+function editP(i){cur=i;var p=i==null?{}:DATA.projects[i];$('fpTitle').textContent=i==null?'مشروع جديد':'تعديل المشروع';
+ $('pTitle').value=p.title||'';$('pTag').value=p.tagline||'';$('pDesc').value=p.desc||'';$('pStack').value=(p.stack||[]).join(', ');var l=(p.links||[])[0]||{};$('pUrl').value=l.url||'';$('pUrlLabel').value=l.label||'';
+ $('pTitleAr').value=p.title_ar||'';$('pTagAr').value=p.tagline_ar||'';$('pDescAr').value=p.desc_ar||'';
+ pending.pc=p.cover?[{existing:p.cover,url:SITE+p.cover}]:[];pending.pg=(p.gallery||[]).map(function(g){return {existing:g.img,url:SITE+g.img,caption:g.caption,caption_ar:g.caption_ar,h:g.h}});
+ thumbs('pc','pCoverPrev',false);thumbs('pg','pGalPrev',true);hideForms();$('formP').classList.remove('hide');$('formP').scrollIntoView()}
+$('newP').onclick=function(){editP(null)};$('cancelP').onclick=hideForms;
+$('saveP').onclick=function(){var t=$('pTitle').value.trim();if(!t){say('اكتب اسم المشروع.','err');return}
+ var u=$('pUrl').value.trim();if(u&&!/^https?:\/\//i.test(u)){say('الرابط لازم يبدأ بـ https://','err');return}
+ var b=$('saveP');b.disabled=true;say('برفع الصور وبحفظ...');var p=cur==null?{id:slug(t)}:DATA.projects[cur];
+ Promise.all([resolve(pending.pc),resolve(pending.pg)]).then(function(r){p.title=t;p.tagline=$('pTag').value.trim();p.desc=$('pDesc').value.trim();p.stack=$('pStack').value.split(',').map(function(x){return x.trim()}).filter(Boolean);
+  p.links=u?[{label:$('pUrlLabel').value.trim()||'Link',url:u}]:[];p.title_ar=$('pTitleAr').value.trim();p.tagline_ar=$('pTagAr').value.trim();p.desc_ar=$('pDescAr').value.trim();
+  p.cover=r[0][0]?r[0][0].img:'';p.gallery=r[1].map(function(g){return {img:g.img,caption:g.caption,caption_ar:g.caption_ar,h:g.h}});
+  if(cur==null)DATA.projects.push(p);return saveData()}).catch(function(e){say(e&&e.status?errText(e):'مفيش اتصال، جرب تاني.','err')}).then(function(){b.disabled=false})};
+
+/* section form */
+function editS(i){cur=i;var s=i==null?{}:DATA.sections[i];$('fsTitle').textContent=i==null?'قسم جديد':'تعديل القسم';$('sTitle').value=s.title||'';$('sText').value=s.text||'';$('sTitleAr').value=s.title_ar||'';$('sTextAr').value=s.text_ar||'';
+ pending.si=s.image?[{existing:s.image,url:SITE+s.image}]:[];thumbs('si','sImgPrev',false);hideForms();$('formS').classList.remove('hide');$('formS').scrollIntoView()}
+$('newS').onclick=function(){editS(null)};$('cancelS').onclick=hideForms;
+$('saveS').onclick=function(){var t=$('sTitle').value.trim();if(!t){say('اكتب عنوان القسم.','err');return}var b=$('saveS');b.disabled=true;say('بحفظ...');var s=cur==null?{id:slug(t)}:DATA.sections[cur];
+ resolve(pending.si).then(function(r){s.title=t;s.text=$('sText').value.trim();s.title_ar=$('sTitleAr').value.trim();s.text_ar=$('sTextAr').value.trim();s.image=r[0]?r[0].img:'';if(cur==null)DATA.sections.push(s);return saveData()}).catch(function(e){say(e&&e.status?errText(e):'مفيش اتصال، جرب تاني.','err')}).then(function(){b.disabled=false})};
+
+/* built-in form */
+var curB=null;
+function editB(b){curB=b[0];var o=DATA.overrides[curB]||{};$('fbTitle').textContent=b[1];$('bTitle').value=o.title||'';$('bTag').value=o.tagline||'';$('bHide').checked=!!o.hidden;
+ pending.bg=(o.extraShots||[]).map(function(g){return {existing:g.img,url:SITE+g.img,caption:g.caption,caption_ar:g.caption_ar,h:g.h}});thumbs('bg','bGalPrev',true);hideForms();$('formB').classList.remove('hide');$('formB').scrollIntoView()}
+$('cancelB').onclick=hideForms;
+$('saveB').onclick=function(){var b=$('saveB');b.disabled=true;say('برفع الصور وبحفظ...');resolve(pending.bg).then(function(r){var o={};if($('bTitle').value.trim())o.title=$('bTitle').value.trim();if($('bTag').value.trim())o.tagline=$('bTag').value.trim();if($('bHide').checked)o.hidden=true;
+  if(r.length)o.extraShots=r.map(function(g){return {img:g.img,caption:g.caption,caption_ar:g.caption_ar,h:g.h}});
+  if(Object.keys(o).length)DATA.overrides[curB]=o;else delete DATA.overrides[curB];return saveData()}).catch(function(e){say(e&&e.status?errText(e):'مفيش اتصال، جرب تاني.','err')}).then(function(){b.disabled=false})};
+
+try{TOK=localStorage.getItem('gh_token')}catch(e){}
+if(TOK){showApp();load()}else showLogin();
+})();
+</script></body></html>
